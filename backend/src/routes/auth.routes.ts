@@ -11,7 +11,7 @@ const router = Router();
 router.post('/login', (req: Request, res: Response) => {
   const { email, password } = req.body;
 
-  // Hardcoded admin credentials (Requirement 3.1)
+  // Authenticate using predefined admin credentials
   const ADMIN_EMAIL = 'admin@feedpulse.com';
   const ADMIN_PASSWORD = 'admin123';
 

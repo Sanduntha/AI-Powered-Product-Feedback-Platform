@@ -2,15 +2,12 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 import dotenv from 'dotenv';
 dotenv.config();
 
-// Initialize the Gemini API using your secret key
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY as string);
 
 export const analyzeFeedback = async (title: string, description: string) => {
   try {
-    // Using gemini-1.5-flash as requested in the assignment
     const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
 
-    // The structured prompt instructing the AI how to behave
     const prompt = `
       Analyse this product feedback. Return ONLY valid JSON with these exact fields:
       - "category": string ("Bug", "Feature Request", "Improvement", or "Other")
@@ -32,7 +29,7 @@ export const analyzeFeedback = async (title: string, description: string) => {
     return JSON.parse(cleanedText);
   } catch (error) {
     console.error("Gemini AI Error:", error);
-    return null; // Return null if AI fails so the database save can still happen
+    return null; // Graceful failure if AI analysis fails
   }
 };
 

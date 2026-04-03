@@ -2,13 +2,13 @@ import { Request, Response } from 'express';
 import Feedback from '../models/Feedback';
 import { analyzeFeedback, generateWeeklySummary } from '../services/gemini.service';
 
-// ── Helper: Sanitize string input (strip HTML tags, trim) ──
+// Helper to sanitize string input (strip HTML tags, trim)
 const sanitize = (str: string): string => {
   if (typeof str !== 'string') return '';
   return str.replace(/<[^>]*>/g, '').trim();
 };
 
-// POST /api/feedback — Submit new feedback (public)
+// Submit new public feedback
 export const createFeedback = async (req: Request, res: Response): Promise<void> => {
   try {
     const title = sanitize(req.body.title || '');
@@ -17,7 +17,7 @@ export const createFeedback = async (req: Request, res: Response): Promise<void>
     const submitterName = req.body.submitterName ? sanitize(req.body.submitterName) : undefined;
     const submitterEmail = req.body.submitterEmail ? sanitize(req.body.submitterEmail) : undefined;
 
-    // Validation (Requirement 1.3 & 4.5)
+    // Basic input validation
     if (!title) {
       res.status(400).json({ success: false, error: 'Title is required.', message: 'Validation failed' });
       return;
@@ -45,7 +45,7 @@ export const createFeedback = async (req: Request, res: Response): Promise<void>
       return;
     }
 
-    // Call Gemini AI (Requirement 2.1) — errors handled gracefully (Requirement 2.3)
+    // Analyze feedback using AI service
     const aiData = await analyzeFeedback(title, description);
 
     // Save to Database
@@ -72,7 +72,7 @@ export const createFeedback = async (req: Request, res: Response): Promise<void>
   }
 };
 
-// GET /api/feedback — Get all feedback (admin, supports filters + pagination + sort + search)
+// Get all feedback with filters and pagination
 export const getAllFeedback = async (req: Request, res: Response): Promise<void> => {
   try {
     const { category, status, sort, search, page = '1', limit = '10' } = req.query;
@@ -82,7 +82,7 @@ export const getAllFeedback = async (req: Request, res: Response): Promise<void>
     if (category && category !== 'All') filter.category = category;
     if (status && status !== 'All') filter.status = status;
 
-    // Search by keyword in title + ai_summary (Requirement 3.7)
+    // Text search filter
     if (search && typeof search === 'string' && search.trim()) {
       filter.$or = [
         { title: { $regex: search.trim(), $options: 'i' } },
@@ -90,13 +90,13 @@ export const getAllFeedback = async (req: Request, res: Response): Promise<void>
       ];
     }
 
-    // Sorting (Requirement 3.6)
+    // Sort options
     let sortOption: any = { createdAt: -1 }; // default: newest first
     if (sort === 'priority') sortOption = { ai_priority: -1 };
     if (sort === 'sentiment') sortOption = { ai_sentiment: 1 };
     if (sort === 'oldest') sortOption = { createdAt: 1 };
 
-    // Pagination (Requirement 3.9)
+    // Pagination setup
     const pageNum = Math.max(1, parseInt(page as string) || 1);
     const pageSize = Math.max(1, Math.min(50, parseInt(limit as string) || 10));
     const skip = (pageNum - 1) * pageSize;
@@ -106,7 +106,7 @@ export const getAllFeedback = async (req: Request, res: Response): Promise<void>
       Feedback.countDocuments(filter)
     ]);
 
-    // Stats (Requirement 3.8) — computed from ALL feedback (unfiltered)
+    // Calculate statistics from all submissions
     const allFeedbacks = await Feedback.find();
     const totalFeedback = allFeedbacks.length;
     const openItems = allFeedbacks.filter(f => f.status !== 'Resolved').length;
@@ -136,7 +136,7 @@ export const getAllFeedback = async (req: Request, res: Response): Promise<void>
   }
 };
 
-// GET /api/feedback/:id — Get single feedback item
+// Get a single feedback item by ID
 export const getFeedbackById = async (req: Request, res: Response): Promise<void> => {
   try {
     const feedback = await Feedback.findById(req.params.id);
@@ -150,7 +150,7 @@ export const getFeedbackById = async (req: Request, res: Response): Promise<void
   }
 };
 
-// PATCH /api/feedback/:id — Update status (admin only)
+// Update feedback status
 export const updateFeedbackStatus = async (req: Request, res: Response): Promise<void> => {
   try {
     const { status } = req.body;
@@ -178,7 +178,7 @@ export const updateFeedbackStatus = async (req: Request, res: Response): Promise
   }
 };
 
-// DELETE /api/feedback/:id — Delete feedback (admin only)
+// Delete a feedback item
 export const deleteFeedback = async (req: Request, res: Response): Promise<void> => {
   try {
     const deleted = await Feedback.findByIdAndDelete(req.params.id);
@@ -192,7 +192,7 @@ export const deleteFeedback = async (req: Request, res: Response): Promise<void>
   }
 };
 
-// GET /api/feedback/summary — Get AI trend summary (Requirement 2.5)
+// Get AI-generated weekly trend summary
 export const getWeeklySummary = async (req: Request, res: Response): Promise<void> => {
   try {
     const sevenDaysAgo = new Date();
@@ -212,7 +212,7 @@ export const getWeeklySummary = async (req: Request, res: Response): Promise<voi
   }
 };
 
-// POST /api/feedback/:id/reanalyze — Re-trigger AI analysis (Requirement 2.6)
+// Manually re-trigger AI analysis on an item
 export const reAnalyzeFeedback = async (req: Request, res: Response): Promise<void> => {
   try {
     const feedback = await Feedback.findById(req.params.id);

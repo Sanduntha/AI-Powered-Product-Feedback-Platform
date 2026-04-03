@@ -31,7 +31,7 @@ const FeedbackSchema: Schema = new Schema({
   ai_processed: { type: Boolean, default: false }
 }, { timestamps: true });
 
-// Required indexes for query performance (Requirement 5.2)
+// Indices for performance
 FeedbackSchema.index({ status: 1 });
 FeedbackSchema.index({ category: 1 });
 FeedbackSchema.index({ ai_priority: -1 });

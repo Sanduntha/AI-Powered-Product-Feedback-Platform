@@ -10,7 +10,7 @@ dotenv.config();
 // Ensure JWT secret is always set for tests
 process.env.JWT_SECRET = 'test-secret-key-for-jest';
 
-// ── Mock the Gemini service so tests never hit the real API ──
+// Mock Gemini service to avoid real API calls in tests
 jest.mock('../services/gemini.service', () => ({
   analyzeFeedback: jest.fn().mockResolvedValue({
     category: 'Bug',
@@ -28,15 +28,13 @@ app.use(express.json());
 app.use('/api/feedback', feedbackRoutes);
 app.use('/api/auth', authRoutes);
 
-describe('FeedPulse API — Unit Tests', () => {
+describe('FeedPulse API Unit Tests', () => {
 
-  // ─────────────────────────────────────────────────────────
-  // AUTH TESTS
-  // ─────────────────────────────────────────────────────────
+  // Login Tests
 
   describe('POST /api/auth/login', () => {
 
-    it('Test 1 — should return a JWT token with correct credentials', async () => {
+    it('should return a JWT token with correct credentials', async () => {
       const res = await request(app)
         .post('/api/auth/login')
         .send({ email: 'admin@feedpulse.com', password: 'admin123' });
@@ -46,7 +44,7 @@ describe('FeedPulse API — Unit Tests', () => {
       expect(res.body.data?.token).toBeDefined();
     });
 
-    it('Test 2 — should reject with wrong password', async () => {
+    it('should reject with wrong password', async () => {
       const res = await request(app)
         .post('/api/auth/login')
         .send({ email: 'admin@feedpulse.com', password: 'wrongpassword' });
@@ -57,13 +55,11 @@ describe('FeedPulse API — Unit Tests', () => {
 
   });
 
-  // ─────────────────────────────────────────────────────────
-  // AUTH MIDDLEWARE TESTS
-  // ─────────────────────────────────────────────────────────
+  // Middleware Tests
 
   describe('Auth Middleware', () => {
 
-    it('Test 3 — GET /api/feedback should block request without JWT token', async () => {
+    it('should block feedback requests without JWT token', async () => {
       const res = await request(app).get('/api/feedback');
       expect(res.status).toBe(401);
       expect(res.body.success).toBe(false);
@@ -72,13 +68,11 @@ describe('FeedPulse API — Unit Tests', () => {
 
   });
 
-  // ─────────────────────────────────────────────────────────
-  // FEEDBACK VALIDATION TESTS
-  // ─────────────────────────────────────────────────────────
+  // Validation Tests
 
   describe('POST /api/feedback', () => {
 
-    it('Test 4 — should reject if title is missing', async () => {
+    it('should reject if title is missing', async () => {
       const res = await request(app)
         .post('/api/feedback')
         .send({
@@ -91,7 +85,7 @@ describe('FeedPulse API — Unit Tests', () => {
       expect(res.body.error).toContain('Title is required');
     });
 
-    it('Test 5 — should reject if description is under 20 characters', async () => {
+    it('should reject if description is too short', async () => {
       const res = await request(app)
         .post('/api/feedback')
         .send({
@@ -105,7 +99,7 @@ describe('FeedPulse API — Unit Tests', () => {
       expect(res.body.error).toContain('20 characters');
     });
 
-    it('Test 6 — should reject an invalid category', async () => {
+    it('should reject invalid categories', async () => {
       const res = await request(app)
         .post('/api/feedback')
         .send({
@@ -120,13 +114,11 @@ describe('FeedPulse API — Unit Tests', () => {
 
   });
 
-  // ─────────────────────────────────────────────────────────
-  // GEMINI SERVICE MOCK TEST
-  // ─────────────────────────────────────────────────────────
+  // Service Tests
 
   describe('Gemini Service', () => {
 
-    it('Test 7 — analyzeFeedback mock returns correct JSON shape', async () => {
+    it('should return correct JSON shape from analyzer', async () => {
       const { analyzeFeedback } = require('../services/gemini.service');
       const result = await analyzeFeedback('Title', 'Some description text');
 

@@ -77,7 +77,7 @@ export default function Dashboard() {
     setTimeout(() => setToast(null), 3500);
   };
 
-  // ── Login ──────────────────────────────────────────────
+  // Handle login flow
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError("");
@@ -114,7 +114,7 @@ export default function Dashboard() {
     localStorage.removeItem("feedpulse_token");
   };
 
-  // ── Fetch Feedback ─────────────────────────────────────
+  // Fetch dashboard data
   const fetchFeedbacks = useCallback(async () => {
     if (!token) return;
     setIsLoading(true);
@@ -148,7 +148,7 @@ export default function Dashboard() {
 
   useEffect(() => { fetchFeedbacks(); }, [fetchFeedbacks]);
 
-  // ── Status Update ──────────────────────────────────────
+  // Manage status updates
   const handleStatusUpdate = async (id: string, newStatus: string) => {
     try {
       const res = await fetch(`${API}/api/feedback/${id}`, {
@@ -168,7 +168,7 @@ export default function Dashboard() {
     }
   };
 
-  // ── Delete ─────────────────────────────────────────────
+  // Remove feedback items
   const handleDelete = async (id: string) => {
     if (!confirm("Delete this feedback permanently?")) return;
     try {
@@ -186,7 +186,7 @@ export default function Dashboard() {
     }
   };
 
-  // ── Re-analyse ─────────────────────────────────────────
+  // Trigger AI re-evaluation
   const handleReAnalyze = async (id: string) => {
     try {
       const res = await fetch(`${API}/api/feedback/${id}/reanalyze`, {
@@ -205,7 +205,7 @@ export default function Dashboard() {
     }
   };
 
-  // ── Weekly Summary ─────────────────────────────────────
+  // Get summary of recent trends
   const fetchSummary = async () => {
     setIsSummaryLoading(true);
     try {
@@ -221,7 +221,7 @@ export default function Dashboard() {
     }
   };
 
-  // ── Login Screen ───────────────────────────────────────
+  // Authentication view
   if (!token) {
     return (
       <main className="min-h-screen bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 flex flex-col items-center justify-center px-4">
@@ -280,7 +280,7 @@ export default function Dashboard() {
     );
   }
 
-  // ── Dashboard Screen ───────────────────────────────────
+  // Dashboard main view
   return (
     <main className="min-h-screen bg-slate-950 text-white">
       {/* Toast */}
@@ -333,7 +333,7 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* Stats Bar (Requirement 3.8) */}
+        {/* Summary Dashboard Statistics */}
         {stats && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {[
@@ -450,7 +450,7 @@ export default function Dashboard() {
                         <span className="text-slate-300 text-xs">{item.category}</span>
                       </td>
 
-                      {/* Sentiment badge (Requirement 2.4) */}
+                      {/* Sentiment Indicator */}
                       <td className="px-5 py-4">
                         <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${SENTIMENT_STYLES[item.ai_sentiment || "Neutral"] || SENTIMENT_STYLES.Neutral}`}>
                           {item.ai_sentiment || "Pending"}
@@ -473,7 +473,7 @@ export default function Dashboard() {
                         {new Date(item.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}
                       </td>
 
-                      {/* Status dropdown (Requirement 3.5) */}
+                      {/* Status Management */}
                       <td className="px-5 py-4">
                         <select
                           value={item.status}
@@ -515,7 +515,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Pagination (Requirement 3.9) */}
+        {/* Data Navigation */}
         {pagination && pagination.totalPages > 1 && (
           <div className="flex items-center justify-between text-sm text-slate-400">
             <span>Showing {((pagination.page - 1) * pagination.limit) + 1}–{Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} items</span>

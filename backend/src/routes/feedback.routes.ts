@@ -13,17 +13,17 @@ import { protect } from '../middleware/auth.middleware';
 
 const router = Router();
 
-// Rate Limiter (Requirement 1.7): Max 5 requests per hour per IP for submissions
+// Rate limit: 5 submissions per hour per IP
 const submitLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
   max: 5,
   message: { success: false, error: 'Too many submissions from this IP. Try again in an hour.', message: 'Rate limit exceeded' }
 });
 
-// ── Public Routes ───────────────────────────────────────
+// Public Routes
 router.post('/', submitLimiter, createFeedback);
 
-// ── Protected Admin Routes ──────────────────────────────
+// Protected Admin Routes
 router.get('/summary', protect, getWeeklySummary);
 router.get('/', protect, getAllFeedback);
 router.get('/:id', protect, getFeedbackById);

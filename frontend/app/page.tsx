@@ -82,7 +82,7 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 flex flex-col">
-      {/* ── Nav ── */}
+      {/* Navigation */}
       <nav className="flex items-center justify-between px-8 py-4 border-b border-white/10">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-indigo-500 flex items-center justify-center text-white font-bold text-sm">F</div>
@@ -96,7 +96,7 @@ export default function Home() {
         </Link>
       </nav>
 
-      {/* ── Hero ── */}
+      {/* Hero Section */}
       <section className="text-center pt-16 pb-10 px-4">
         <div className="inline-flex items-center gap-2 bg-indigo-500/20 border border-indigo-400/30 rounded-full px-4 py-1.5 mb-6">
           <span className="w-2 h-2 rounded-full bg-indigo-400 animate-pulse" />
@@ -110,7 +110,7 @@ export default function Home() {
         </p>
       </section>
 
-      {/* ── Form Card ── */}
+      {/* Form Container */}
       <section className="flex-1 flex items-start justify-center px-4 pb-16">
         <div className="w-full max-w-2xl">
           {/* Success State */}
@@ -190,7 +190,7 @@ export default function Home() {
                 ) : (
                   <span />
                 )}
-                {/* Character counter (Requirement 1.6) */}
+                {/* Char Counter */}
                 <span
                   className={`text-xs ml-auto ${
                     charCount < MIN_DESCRIPTION
