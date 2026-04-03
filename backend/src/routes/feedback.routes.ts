@@ -13,9 +13,8 @@ import { protect } from '../middleware/auth.middleware';
 
 const router = Router();
 
-// Rate limit: 5 submissions per hour per IP
 const submitLimiter = rateLimit({
-  windowMs: 60 * 60 * 1000, // 1 hour
+  windowMs: 60 * 60 * 1000,
   max: 5,
   message: { success: false, error: 'Too many submissions from this IP. Try again in an hour.', message: 'Rate limit exceeded' }
 });

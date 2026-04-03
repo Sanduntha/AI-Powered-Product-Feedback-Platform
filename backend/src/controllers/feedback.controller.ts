@@ -2,7 +2,6 @@ import { Request, Response } from 'express';
 import Feedback from '../models/Feedback';
 import { analyzeFeedback, generateWeeklySummary } from '../services/gemini.service';
 
-// Helper to sanitize string input (strip HTML tags, trim)
 const sanitize = (str: string): string => {
   if (typeof str !== 'string') return '';
   return str.replace(/<[^>]*>/g, '').trim();
