@@ -1,9 +1,10 @@
-import express, { Request, Response } from 'express';
+import express from 'express';
 import mongoose from 'mongoose';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import dns from 'dns';
 import feedbackRoutes from './routes/feedback.routes';
+import authRoutes from './routes/auth.routes';
 
 // Load environment variables
 dotenv.config();
@@ -18,10 +19,13 @@ const PORT = process.env.PORT || 4000;
 app.use(cors());
 app.use(express.json());
 
-// Basic Route to test if it works
-app.get('/api/health', (req: Request, res: Response) => {
+// ── Routes ──────────────────────────────────────────────
+app.use('/api/feedback', feedbackRoutes);
+app.use('/api/auth', authRoutes);
+
+// Health check endpoint
+app.get('/api/health', (_req, res) => {
   res.status(200).json({ success: true, message: 'FeedPulse API is running' });
-  app.use('/api/feedback', feedbackRoutes);
 });
 
 // Database Connection
@@ -40,3 +44,5 @@ app.listen(PORT, async () => {
   await connectDB();
   console.log(`Server running on http://localhost:${PORT}`);
 });
+
+export default app;

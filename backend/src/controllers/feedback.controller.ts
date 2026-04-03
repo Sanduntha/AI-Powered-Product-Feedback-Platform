@@ -1,6 +1,8 @@
 import { Request, Response } from 'express';
 import Feedback from '../models/Feedback';
 import { analyzeFeedback } from '../services/gemini.service';
+import { generateWeeklySummary } from '../services/gemini.service';
+
 
 // POST /api/feedback - Submit new feedback
 export const createFeedback = async (req: Request, res: Response): Promise<void> => {
@@ -55,6 +57,51 @@ export const getAllFeedback = async (req: Request, res: Response): Promise<void>
     res.status(200).json({ success: true, data: feedbacks });
   } catch (error) {
     console.error('Error fetching feedback:', error);
+    res.status(500).json({ success: false, error: 'Server Error' });
+  }  
+};
+
+// PATCH /api/feedback/:id - Update status (admin only)
+export const updateFeedbackStatus = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+
+    const updatedFeedback = await Feedback.findByIdAndUpdate(
+      id, 
+      { status }, 
+      { new: true, runValidators: true }
+    );
+
+    if (!updatedFeedback) {
+      res.status(404).json({ success: false, error: 'Feedback not found' });
+      return;
+    }
+
+    res.status(200).json({ success: true, data: updatedFeedback });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Server Error' });
+  }
+};
+
+
+// GET /api/feedback/summary - Get AI trend summary
+export const getWeeklySummary = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+    // Get feedback from the last 7 days
+    const recentFeedback = await Feedback.find({ createdAt: { $gte: sevenDaysAgo } });
+
+    if (recentFeedback.length === 0) {
+      res.status(200).json({ success: true, summary: "No feedback received in the last 7 days." });
+      return;
+    }
+
+    const aiSummary = await generateWeeklySummary(recentFeedback);
+    res.status(200).json({ success: true, summary: aiSummary });
+  } catch (error) {
     res.status(500).json({ success: false, error: 'Server Error' });
   }
 };
